@@ -1,0 +1,40 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastapi
+  namespace: ${NAMESPACE}
+  labels:
+    app: fastapi
+spec:
+  replicas: ${FASTAPI_REPLICAS}
+  selector:
+    matchLabels:
+      app: fastapi
+  template:
+    metadata:
+      labels:
+        app: fastapi
+    spec:
+      containers:
+        - name: app
+          image: ${FASTAPI_IMAGE}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATABASE_URL
+              value: ${DATABASE_URL}
+          ports:
+            - containerPort: ${FASTAPI_PORT}
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: ${FASTAPI_PORT}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /docs
+              port: ${FASTAPI_PORT}
+            initialDelaySeconds: 30
+            periodSeconds: 10
