@@ -1,0 +1,18 @@
+{
+  "namespace": "standard",
+  "fastapi": {
+    "git_repo": "https://github.com/USER/REPO",
+    "git_ref": "main",
+    "image": "ghcr.io/USER/REPO:latest",
+    "replicas": 1,
+    "containerPort": 8000
+  },
+  "postgres": {
+    "username": "appuser",
+    "password": "changeme",
+    "database": "appdb",
+    "storageSize": "2Gi",
+    "storageClassName": "local-path",
+    "image": "postgres:16"
+  }
+}
