@@ -1,8 +1,6 @@
 {
   "namespace": "standard",
   "fastapi": {
-    "git_repo": "https://github.com/DataScientest/kubernetes-devops-project",
-    "git_ref": "main",
     "image": "docker.io/jaffleman971/fastapi-image:latest",
     "replicas": 1,
     "containerPort": 5000

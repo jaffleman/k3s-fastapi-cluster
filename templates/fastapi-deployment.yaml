@@ -16,25 +16,53 @@ spec:
       labels:
         app: fastapi
     spec:
+      imagePullSecrets:
+        - name: dockerhub-cred   # <-- nécessaire si l'image Docker Hub est privée
       containers:
         - name: app
           image: ${FASTAPI_IMAGE}
           imagePullPolicy: IfNotPresent
           env:
+            # 1) URL complète vers le Service postgres (DNS K8s)
             - name: DATABASE_URL
-              value: ${DATABASE_URL}
+              value: "postgresql://${PG_USER}:${PG_PASSWORD}@postgres.${NAMESPACE}.svc.cluster.local:5432/${PG_DB}"
+
+            # 2) (Optionnel mais utile) variables 'compose-like' pour compatibilité
+            - name: DB_HOST
+              value: "postgres"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "${PG_DB}"
+            - name: DB_USER
+              value: "${PG_USER}"
+            - name: DB_PASSWORD
+              value: "${PG_PASSWORD}"
+
           ports:
             - containerPort: ${FASTAPI_PORT}
               name: http
-          readinessProbe:
-            httpGet:
-              path: /docs
-              port: ${FASTAPI_PORT}
-            initialDelaySeconds: 10
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /docs
-              port: ${FASTAPI_PORT}
-            initialDelaySeconds: 30
-            periodSeconds: 10
+
+          # # Readiness/liveness sur l'endpoint /docs (OK si ton app le sert sur ${FASTAPI_PORT})
+          # readinessProbe:
+          #   httpGet:
+          #     path: /docs
+          #     port: ${FASTAPI_PORT}
+          #   initialDelaySeconds: 10
+          #   periodSeconds: 10
+
+          # livenessProbe:
+          #   httpGet:
+          #     path: /docs
+          #     port: ${FASTAPI_PORT}
+          #   initialDelaySeconds: 30
+          #   periodSeconds: 10
+
+          # (Optionnel) startupProbe si l'app met du temps à démarrer
+          # startupProbe:
+          #   httpGet:
+          #     path: /docs
+          #     port: ${FASTAPI_PORT}
+          #   initialDelaySeconds: 60
+          #   periodSeconds: 5
+          #   failureThreshold: 30

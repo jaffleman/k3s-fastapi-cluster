@@ -1,3 +1,4 @@
+# ignore ~/k3s-fastapi-cluster/rendered files
 rendered/
 *.log
 *.tmp
