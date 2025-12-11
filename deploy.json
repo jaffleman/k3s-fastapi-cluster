@@ -1,18 +1,18 @@
 {
   "namespace": "standard",
   "fastapi": {
-    "git_repo": "https://github.com/USER/REPO",
+    "git_repo": "https://github.com/DataScientest/kubernetes-devops-project",
     "git_ref": "main",
-    "image": "ghcr.io/USER/REPO:latest",
+    "image": "docker.io/jaffleman971/REPO:TAG",
     "replicas": 1,
-    "containerPort": 8000
+    "containerPort": 5000
   },
   "postgres": {
-    "username": "appuser",
-    "password": "changeme",
-    "database": "appdb",
+    "username": "admin",
+    "password": "password",
+    "database": "storedb",
     "storageSize": "2Gi",
     "storageClassName": "local-path",
-    "image": "postgres:16"
+    "image": "postgres:12.0-alpine"
   }
 }
