@@ -3,11 +3,11 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: fastapi
-  namespace: ${NAMESPACE}
+  namespace: standard
   labels:
     app: fastapi
 spec:
-  replicas: ${FASTAPI_REPLICAS}
+  replicas: 1
   selector:
     matchLabels:
       app: fastapi
@@ -17,36 +17,52 @@ spec:
         app: fastapi
     spec:
       imagePullSecrets:
-        - name: dockerhub-cred
+        - name: dockerhub-cred   # <-- nécessaire si l'image Docker Hub est privée
       containers:
         - name: app
-          image: ${FASTAPI_IMAGE}
+          image: docker.io/jaffleman971/fastapi-image:latest
           imagePullPolicy: IfNotPresent
           env:
-            # URL complète (si l'image la lit)
+            # 1) URL complète vers le Service postgres (DNS K8s)
             - name: DATABASE_URL
-              value: ${DATABASE_URL}
-            # Variables compose-like (pour images qui les attendent)
+              value: "postgresql://admin:password@postgres.standard.svc.cluster.local:5432/storedb"
+
+            # 2) (Optionnel mais utile) variables 'compose-like' pour compatibilité
             - name: DB_HOST
-              value: postgres
+              value: "postgres"
             - name: DB_PORT
               value: "5432"
             - name: DB_NAME
-              value: ${PG_DB}
+              value: "storedb"
             - name: DB_USER
-              valueFrom:
-                secretKeyRef: { name: postgres-credentials, key: POSTGRES_USER }
+              value: "admin"
             - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef: { name: postgres-credentials, key: POSTGRES_PASSWORD }
+              value: "password"
+
           ports:
-            - containerPort: ${FASTAPI_PORT}
+            - containerPort: 5000
               name: http
-          readinessProbe:
-            httpGet: { path: /docs, port: ${FASTAPI_PORT} }
-            initialDelaySeconds: 10
-            periodSeconds: 10
-          livenessProbe:
-            httpGet: { path: /docs, port: ${FASTAPI_PORT} }
-            initialDelaySeconds: 30
-            periodSeconds: 10
+
+          # # Readiness/liveness sur l'endpoint /docs (OK si ton app le sert sur 5000)
+          # readinessProbe:
+          #   httpGet:
+          #     path: /docs
+          #     port: 5000
+          #   initialDelaySeconds: 10
+          #   periodSeconds: 10
+
+          # livenessProbe:
+          #   httpGet:
+          #     path: /docs
+          #     port: 5000
+          #   initialDelaySeconds: 30
+          #   periodSeconds: 10
+
+          # (Optionnel) startupProbe si l'app met du temps à démarrer
+          # startupProbe:
+          #   httpGet:
+          #     path: /docs
+          #     port: 5000
+          #   initialDelaySeconds: 60
+          #   periodSeconds: 5
+          #   failureThreshold: 30

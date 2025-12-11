@@ -39,15 +39,11 @@ spec:
               mountPath: /var/lib/postgresql/data
           readinessProbe:
             exec:
-              command:     
-                - /bin/sh
-                - -c
-                - >
-                  pg_isready -h 127.0.0.1 -p 5432
-                  -U "$POSTGRES_USER"
-                  -d "$POSTGRES_DB"
+              command: ["/bin/sh","-c","pg_isready -U \"\" -h 127.0.0.1 -p 5432"]
             initialDelaySeconds: 10
-            periodSeconds: 10
+            periodSeconds: 10         
+            timeoutSeconds: 2
+            failureThreshold: 3
           livenessProbe:
             tcpSocket: { port: 5432 }
             initialDelaySeconds: 30
