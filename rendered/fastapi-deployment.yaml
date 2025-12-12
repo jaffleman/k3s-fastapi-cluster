@@ -1,13 +1,10 @@
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: fastapi
   namespace: standard
-  labels:
-    app: fastapi
 spec:
-  replicas: 1
+  replicas: 10 
   selector:
     matchLabels:
       app: fastapi
@@ -16,53 +13,36 @@ spec:
       labels:
         app: fastapi
     spec:
-      imagePullSecrets:
-        - name: dockerhub-cred   # <-- nécessaire si l'image Docker Hub est privée
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command: ['sh','-c','until nc -zv $(DB_HOST) $(DB_PORT); do echo "waiting for postgres"; sleep 2; done']
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef:    { name: db-credentials }
       containers:
         - name: app
           image: docker.io/jaffleman971/fastapi-image:latest
           imagePullPolicy: IfNotPresent
-          env:
-            # 1) URL complète vers le Service postgres (DNS K8s)
-            - name: DATABASE_URL
-              value: "postgresql://admin:password@postgres.standard.svc.cluster.local:5432/storedb"
-
-            # 2) (Optionnel mais utile) variables 'compose-like' pour compatibilité
-            - name: DB_HOST
-              value: "postgres"
-            - name: DB_PORT
-              value: "5432"
-            - name: DB_NAME
-              value: "storedb"
-            - name: DB_USER
-              value: "admin"
-            - name: DB_PASSWORD
-              value: "password"
-
           ports:
             - containerPort: 5000
-              name: http
-
-          # # Readiness/liveness sur l'endpoint /docs (OK si ton app le sert sur 5000)
-          # readinessProbe:
-          #   httpGet:
-          #     path: /docs
-          #     port: 5000
-          #   initialDelaySeconds: 10
-          #   periodSeconds: 10
-
-          # livenessProbe:
-          #   httpGet:
-          #     path: /docs
-          #     port: 5000
-          #   initialDelaySeconds: 30
-          #   periodSeconds: 10
-
-          # (Optionnel) startupProbe si l'app met du temps à démarrer
-          # startupProbe:
-          #   httpGet:
-          #     path: /docs
-          #     port: 5000
-          #   initialDelaySeconds: 60
-          #   periodSeconds: 5
-          #   failureThreshold: 30
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef:    { name: db-credentials }
+          env:
+            - name: DATABASE_URL
+              value: postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)
+          command: ["uvicorn"]
+          args: ["app:app","--host","$(APP_HOST)","--port","$(APP_PORT)"]
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /docs
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10

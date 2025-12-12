@@ -8,7 +8,7 @@ metadata:
     app: postgres
 spec:
   serviceName: postgres
-  replicas: 1
+  replicas: ${REPLICAS_POSTGRES}
   selector:
     matchLabels:
       app: postgres
@@ -19,24 +19,21 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: ${PG_IMAGE}
+          image: ${POSTGRES_IMAGE}
           imagePullPolicy: IfNotPresent
           env:
             - name: POSTGRES_USER
-              valueFrom:
-                secretKeyRef: { name: postgres-credentials, key: POSTGRES_USER }
+              value: ${DB_USER}
             - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef: { name: postgres-credentials, key: POSTGRES_PASSWORD }
+              value: ${DB_PASSWORD}
             - name: POSTGRES_DB
-              valueFrom:
-                secretKeyRef: { name: postgres-credentials, key: POSTGRES_DB }
+              value: ${DB_NAME} 
           ports:
             - containerPort: 5432
               name: pg
           volumeMounts:
             - name: data
-              mountPath: /var/lib/postgresql/data
+              mountPath: ${POSTGRES_DATA_PATH}
           readinessProbe:
             exec:
               command: ["/bin/sh","-c","pg_isready -U \"$POSTGRES_USER\" -h 127.0.0.1 -p 5432"]
@@ -52,7 +49,7 @@ spec:
     - metadata: { name: data }
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: ${PG_STORAGECLASS}
+        storageClassName: ${STORAGE_CLASS}
         resources:
           requests:
-            storage: ${PG_STORAGE_SIZE}
+            storage: ${STORAGE_SIZE}

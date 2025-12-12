@@ -12,5 +12,5 @@ spec:
     app: fastapi
   ports:
     - name: http
-      port: ${FASTAPI_PORT}
-      targetPort: ${FASTAPI_PORT}
+      port: ${APP_PORT}
+      targetPort: ${APP_PORT}

@@ -1,0 +1,17 @@
+
+{
+    "namespace": "standard",
+    "images": {
+        "fastapi": "docker.io/jaffleman971/fastapi-image:latest",
+        "postgres": "postgres:12.0-alpine"
+    },
+    "path": {
+        "fastapi": "/docs",
+        "postgres": "/var/lib/postgresql/data"
+    },
+    "app": { "host": "0.0.0.0", "port": "5000", "healthPath": "/healthz" },
+    "db":  { "host": "postgres", "port": "5432", "name": "storedb", "user": "admin", "password": "password" },
+    "storage": { "class": "local-path", "size": "2Gi" },
+    "replicas": { "fastapi": 10, "postgres": 1 }
+}
+

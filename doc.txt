@@ -1,0 +1,17 @@
+script de déploiement d'un cluster Kubernet avec k3s dans le namespace: standard
+génération des fichiers de configurations YAML a l'aide de templates
+recupération des images sur le Dockerhub
+utilisaton de secret pour optimiser la securité
+utilisation de ConfigMap poour stocker les variables non sensibles
+
+ConfigMap (non sensible)
+    APP_HOST = 0.0.0.0
+    APP_PORT = 5000
+    HEALTH_PATH = /healthz (utilisé par l’app ; la probe HTTP gardera une valeur statique)
+    DB_HOST = db (ou postgres si tu n’utilises pas l’alias Service db)
+    DB_PORT = 5432
+    DB_NAME = storedb
+    (optionnel) LOG_LEVEL, UVICORN_WORKERS, TRAEFIK_ENTRYPOINT, etc.
+Secret (sensible)
+    DB_USER, DB_PASSWORD
+    (côté Postgres : POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB déjà gérés par Secret)
