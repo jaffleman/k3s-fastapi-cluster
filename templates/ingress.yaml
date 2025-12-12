@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fastapi-ing
+  namespace: ${NAMESPACE}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: "le"
+    traefik.ingress.kubernetes.io/router.middlewares: kube-system-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ${EXTERNAL_ACCESS}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: ${APP_PORT} # remplace par 5000
+          - path: /docs
+            pathType: Prefix
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: ${APP_PORT} # remplace par 5000
+  tls:
+    - hosts:
+        - ${EXTERNAL_ACCESS}
+

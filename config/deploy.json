@@ -1,6 +1,7 @@
 
 {
     "namespace": "standard",
+    "exposed_external_url": "examkube.jaffleman.tech",
     "images": {
         "fastapi": "docker.io/jaffleman971/fastapi-image:latest",
         "postgres": "postgres:12.0-alpine"

@@ -12,6 +12,7 @@ fi
 
 # 1) Lire le JSON et exporter pour envsubst
 export NAMESPACE=$(jq -r '.namespace' "$CONFIG_FILE")
+export EXTERNAL_ACCESS=$(jq -r '.exposed_external_url' "$CONFIG_FILE")
 
 export FASTAPI_IMAGE=$(jq -r '.images.fastapi' "$CONFIG_FILE")
 export POSTGRES_IMAGE=$(jq -r '.images.postgres' "$CONFIG_FILE")
@@ -60,8 +61,10 @@ echo "[INFO] Apply rendered manifests"
 # Si tu as un namespace.yaml rendu :
 if [[ -f "$RENDERED_DIR/namespace.yaml" ]]; then
   kubectl apply -f "$RENDERED_DIR/namespace.yaml"
+else 
+  echo "[INFO] No rendered namespace.yaml found, skipping."
 fi
-
+kubectl apply -n "$NAMESPACE" -f "$RENDERED_DIR/ingress.yaml"
 kubectl apply -n "$NAMESPACE" -f "$RENDERED_DIR/postgres-service.yaml"
 kubectl apply -n "$NAMESPACE" -f "$RENDERED_DIR/postgres-secret.yaml"      || true  # si tu tiens encore un secret template
 kubectl apply -n "$NAMESPACE" -f "$RENDERED_DIR/postgres-statefulset.yaml"
